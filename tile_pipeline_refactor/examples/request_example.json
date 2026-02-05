@@ -10,7 +10,7 @@
     "dz_m": 500,
     "projection": "aeqd"
   },
-  "time": "2026-01-31T00:00:00Z",
+  "time": "2021-09-01T20:00:00Z",
   "output_zarr": "output_tile.zarr",
   "overwrite": true,
   "log_level": "INFO",
