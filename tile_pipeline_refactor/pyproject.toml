@@ -1,0 +1,23 @@
+[project]
+name = "tile-pipeline"
+version = "0.1.0"
+description = "Modular dataset->tile pipeline writing unified Zarr output."
+requires-python = ">=3.10"
+dependencies = [
+  "xarray",
+  "dask",
+  "zarr",
+  "fsspec",
+  "numpy",
+  "pyproj",
+  "scipy",
+]
+
+[project.optional-dependencies]
+regrid = ["xesmf"]
+hrrr = ["herbie-data"]
+nexrad = ["arm_pyart"]
+sat = ["satpy"]
+
+[tool.setuptools.packages.find]
+where = ["."]

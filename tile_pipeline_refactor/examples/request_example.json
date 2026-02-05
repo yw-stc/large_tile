@@ -1,0 +1,121 @@
+{
+  "tile": {
+    "center_lat": 39.7392,
+    "center_lon": -104.9903,
+    "width_km": 150,
+    "dx_m": 1000,
+    "dy_m": 1000,
+    "z_min_m": 0,
+    "z_max_m": 20000,
+    "dz_m": 500,
+    "projection": "aeqd"
+  },
+  "time": "2026-01-31T00:00:00Z",
+  "output_zarr": "output_tile.zarr",
+  "overwrite": true,
+  "log_level": "INFO",
+  "sources": {
+    "default": {
+      "type": "fsspec_template",
+      "templates": {
+        "MRMS": "s3://YOUR-MRMS-BUCKET/{YYYY}/{MM}/{DD}/{var}_{YYYYMMDD}-{HHmmSS}.grib2",
+        "HRRR": "s3://YOUR-HRRR-BUCKET/{YYYY}/{MM}/{DD}/hrrr_{HH}z_{var}.grib2",
+        "ABI": "s3://YOUR-ABI-BUCKET/{YYYY}/{MM}/{DD}/{var}_{YYYYMMDD}_{HHmm}.nc",
+        "VIIRS": "s3://YOUR-VIIRS-BUCKET/{YYYY}/{MM}/{DD}/{var}_{YYYYMMDD}_{HHmm}.nc",
+        "GLM": "s3://YOUR-GLM-BUCKET/{YYYY}/{MM}/{DD}/glm_{YYYYMMDD}_{HHmm}.nc",
+        "NEXRAD": "s3://YOUR-NEXRAD-BUCKET/{YYYY}/{MM}/{DD}/radar_{YYYYMMDD}_{HHmm}.ar2v"
+      },
+      "open_params": {
+        "MRMS": {
+          "engine": "cfgrib"
+        },
+        "HRRR": {
+          "engine": "cfgrib"
+        },
+        "ABI": {
+          "engine": "h5netcdf"
+        },
+        "VIIRS": {
+          "engine": "h5netcdf"
+        },
+        "GLM": {
+          "engine": "h5netcdf"
+        }
+      }
+    }
+  },
+  "datasets": [
+    {
+      "dataset": "MRMS",
+      "tolerance": "5m",
+      "variables": [
+        {
+          "name": "reflectivity_lowest_altitude",
+          "output_name": "mrms_refl_low",
+          "is_3d": false,
+          "horiz_interp": "nearest"
+        },
+        {
+          "name": "reflectivity_3d",
+          "output_name": "mrms_refl_3d",
+          "is_3d": true,
+          "vert_interp": "linear"
+        }
+      ],
+      "options": {
+        "horiz_regrid_method": "nearest_s2d",
+        "lat_name": "latitude",
+        "lon_name": "longitude",
+        "var": "{var}"
+      }
+    },
+    {
+      "dataset": "HRRR",
+      "tolerance": "30m",
+      "variables": [
+        {
+          "name": "REFC",
+          "output_name": "hrrr_refc",
+          "is_3d": false,
+          "horiz_interp": "bilinear"
+        },
+        {
+          "name": "REFD_3D",
+          "output_name": "hrrr_refd_3d",
+          "is_3d": true,
+          "horiz_interp": "bilinear"
+        }
+      ],
+      "options": {
+        "horiz_regrid_method": "bilinear"
+      }
+    },
+    {
+      "dataset": "ABI",
+      "tolerance": "10m",
+      "variables": [
+        {
+          "name": "cloud_top_temperature",
+          "output_name": "abi_ctt"
+        }
+      ],
+      "options": {
+        "horiz_regrid_method": "bilinear"
+      }
+    },
+    {
+      "dataset": "GLM",
+      "tolerance": "1m",
+      "variables": [
+        {
+          "name": "flash_count",
+          "output_name": "glm_flash_count"
+        }
+      ],
+      "options": {
+        "event_lat_name": "event_lat",
+        "event_lon_name": "event_lon"
+      }
+    }
+  ]
+}
